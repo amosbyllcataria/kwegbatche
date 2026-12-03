@@ -96,6 +96,10 @@ async function transcribeAudio(audioBuffer, mimeType = 'audio/wav', lang = 'fon'
     });
 
     const latency = timer.end();
+    if (typeof response.data?.text !== 'string') {
+      throw new Error('réponse ASR sans champ text');
+    }
+    console.log(`[ASR] vrai modèle (${lang}) : "${response.data.text}" confiance ${response.data.confidence}`);
     return {
       text: response.data.text || '',
       lang: response.data.lang || lang,

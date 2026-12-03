@@ -274,10 +274,11 @@
 
   // 7. Traitement des Réponses & Machine d'État
   function handleDialogResponse(data) {
-    // Mode Secours par défaut (tant que GPU non branché)
+    // Badge moteur : vrai modèle MMS + adaptateur fon si le service ASR a répondu
     if (engineBadge) {
-      engineBadge.className = 'badge badge-secours';
-      engineBadgeText.textContent = 'Mode Secours (Mock)';
+      const real = data.asrMock === false;
+      engineBadge.className = real ? 'badge badge-gpu' : 'badge badge-secours';
+      engineBadgeText.textContent = real ? 'ASR réel (MMS + adaptateur fon)' : 'Mode Secours (Mock)';
     }
     if (asrMockLabel) {
       asrMockLabel.classList.toggle('hidden', data.asrMock !== true);

@@ -162,7 +162,8 @@ function extractAmount(rawText, cleanText, lang = "fr") {
     }
   }
 
-  // 3. Fongbé : tri par longueur
+  // 3. Fongbé : tri par longueur. Variante ASR : « caki wedo » -> « caki we do »
+  cleanText = cleanText.replace(/(caki \S+?)do(\s|$)/g, "$1 do$2");
   const fonKeys = Object.keys(FON_NUMBERS).sort((a, b) => b.length - a.length);
   for (const k of fonKeys) {
     const normK = normalizeText(k);
@@ -189,7 +190,7 @@ function extractAmount(rawText, cleanText, lang = "fr") {
 function extractRecipient(rawText, cleanText) {
   // Prépositions multilingues : nu / na / fun / pour / a / vers / do / si
   const patterns = [
-    /(?:nu|na|fun|pour|vers|a|si|do)\s+([a-z]+)/i,
+    /(?:^|\s)(?:nu|na|fun|pour|vers|a|si|do)\s+([a-z]{3,})/i,
     /sɛ\s+(?:.*)\s+nu\s+([a-z]+)/i,
     /(?:envoyer|transferer)\s+(?:.*)\s+a\s+([a-z]+)/i,
   ];
@@ -278,7 +279,7 @@ async function understandIntent(text, lang = "fr") {
 
   // 1. CONFIRMATION
   if (
-    /^(oui|ok|confirmer|valider|d accord|c est bon|een|un do e|e nyo|beeni|mo fowo|o dara|yio|e ya|hen)$/i.test(
+    /^(oui|ok|confirmer|valider|d accord|c est bon|een|un do e|e nyo|beeni|mo fowo|o dara|yio|e ya|hen|o|en|ee|eeen|een un do e|oui oui|a|an|aa|aan|haan)$/i.test(
       clean,
     )
   ) {
@@ -315,9 +316,26 @@ async function understandIntent(text, lang = "fr") {
     };
   }
 
+  // 3 bis. FRAIS explicites (prioritaires sur le transfert) : une vraie
+  // transcription fon comme « frais ná sɛ caki wo dó Amina » parle des frais
+  // d'un transfert, pas d'un transfert. Variantes ASR : flɛ, fre, frai.
+  if (/(^|\s)(budget|akwe ?zi?n?zan|akwezinzan)(\s|$)/i.test(clean)) {
+    return { intent: "consulter_budget", confidence: 0.88, entities: {} };
+  }
+  if (/(^|\s)(frais|frai|fre|fras|fres|frere|fle|flee|tarifs?)(\s|$)|su na|no su|tinme/i.test(clean)) {
+    return {
+      intent: "comprendre_frais",
+      confidence: 0.88,
+      entities: {
+        amount: extractedAmount,
+        montant: extractedAmount,
+      },
+    };
+  }
+
   // 4. TRANSFERT D'ARGENT
   if (
-    /(envoi|envoy|transferer|transfere|se|sesedo|ranse|ifiranse|virement|transfert|donne|donner|gankpwe|caki|egberun)/i.test(
+    /(envoi|envoy|transferer|transfere|se|sesedo|ranse|ifiranse|virement|transfert|transf|tlansf|donne|donner|gankpwe|caki|egberun)/i.test(
       clean,
     )
   ) {
@@ -335,7 +353,7 @@ async function understandIntent(text, lang = "fr") {
 
   // 5. SOLDE
   if (
-    /(solde|compte|combien.*reste|akwe|kwe|owó|owo|balance|kpo nu mi|akanti|gankpo|apo owo)/i.test(
+    /(solde|sold|sol(\s|$)|compte|kon ce|kon te|argent|agent|combien.*reste|akwe|kwe|owó|owo|balance|kpo nu mi|akanti|gankpo|apo owo)/i.test(
       clean,
     )
   ) {

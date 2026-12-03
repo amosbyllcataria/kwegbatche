@@ -25,7 +25,8 @@ module.exports = {
 
   // Timeouts par service Python ML (CdC ENF-11)
   timeouts: {
-    asrMs: 6_000,
+    // Vrai modèle MMS sur CPU : 3 à 10 s par phrase. Au-delà, repli sur le mock.
+    asrMs: Number(process.env.ASR_TIMEOUT_MS) || 20_000,
     nluMs: 1_000,
     ttsMs: 4_000,
   },
