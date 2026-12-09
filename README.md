@@ -34,7 +34,7 @@ Le serveur de démonstration est `app/backend`. Si le service de reconnaissance 
 Node.js LTS.
 
 ```bash
-git clone https://github.com/Olouwatobi-heberge/kwegbatche.git
+git clone https://github.com/amosbyllcataria/kwegbatche.git
 cd kwegbatche/app/backend
 npm install
 node src/db/seed.js
